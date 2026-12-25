@@ -7,103 +7,410 @@
 <title>RAP DZ 🇩🇿</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #101010;
+  background: #0b0b0f;
   color: white;
   font-family: Arial, sans-serif;
-  text-align: center;
 }
+
 header {
-  background: #e63946;
-  padding: 25px;
-  font-size: 30px;
+  padding: 20px;
+  background: #14141b;
+  border-bottom: 1px solid #292933;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+  color: #ff3448;
+}
+
+.logo span {
+  color: white;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 15px;
+  font-size: 14px;
+}
+
+.hero {
+  margin: 25px;
+  padding: 35px 20px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #50121e, #17121b, #101015);
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.hero img {
+  width: 145px;
+  height: 145px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.hero h1 {
+  font-size: 34px;
+  margin: 5px 0;
+}
+
+.hero p {
+  color: #ccc;
+}
+
+.tag {
+  color: #ff5364;
   font-weight: bold;
 }
-h2 { color: #e63946; }
-.song {
-  background: #222;
-  margin: 20px;
-  padding: 20px;
-  border-radius: 15px;
+
+.search {
+  margin: 30px 25px;
 }
-audio { width: 100%; }
-img {
-  width: 220px;
+
+.search input {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #383842;
+  background: #191920;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+.search input:focus {
+  border-color: #ff3448;
+}
+
+section {
+  padding: 0 25px 30px;
+}
+
+h2 {
+  font-size: 23px;
+}
+
+.artist-card {
+  background: #191920;
+  padding: 18px;
   border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.artist-card img {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.artist-card p {
+  color: #aaa;
+  margin-bottom: 0;
+}
+
+.song {
+  background: #191920;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 13px;
+}
+
+.song-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.song-cover {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e63946, #43101c);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+}
+
+.song h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.song p {
+  color: #999;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+audio {
+  width: 100%;
+  margin-top: 12px;
+  height: 40px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  background: #14141b;
+  color: #999;
+}
+
+@media (max-width: 500px) {
+  header {
+    padding: 16px;
+  }
+
+  .hero {
+    margin: 15px;
+    padding: 22px;
+  }
+
+  .hero h1 {
+    font-size: 27px;
+  }
+
+  section {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .search {
+    margin: 20px 15px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<header>🇩🇿 RAP DZ</header>
+<header>
+  <div class="logo">RAP <span>DZ 🇩🇿</span></div>
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#artistes">Artistes</a>
+    <a href="#musiques">Musiques</a>
+  </nav>
+</header>
 
-<h2>Le rap algérien à l'honneur</h2>
+<div class="hero" id="accueil">
+  <img src="images/file_00000000871891f489c0e4cddccac681.png"
+       alt="SK MAZIGH">
 
-<div class="song">
-<h3>SK MAZIGH</h3>
-
-<img src="images/file_00000000871891f489c0e4cddccac681.png"
-alt="SK MAZIGH">
-
-<p>Mélodies de la nuit</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/melodies-de-la-nuit.mp3" type="audio/mpeg">
-</audio>
+  <div>
+    <p class="tag">PLATEFORME DU RAP ALGÉRIEN</p>
+    <h1>RAP DZ 🇩🇿</h1>
+    <p>Découvre et écoute le meilleur du rap algérien.</p>
+  </div>
 </div>
 
-<div class="song">
-<h3>SK MAZIGH</h3>
-
-<p>Toujours l'amour</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Toujours%20l%27amour.mp3" type="audio/mpeg">
-</audio>
-
-<p>Nik La Famille</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Nik%20La%20Famille.m4a" type="audio/mp4">
-</audio>
-
-<p>Ma T7essch Rouhek</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Ma%20T7essch%20Rouhek.mp3" type="audio/mpeg">
-</audio>
-
-<p>L'amour existe</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/L%27amour%20existe.mp3" type="audio/mpeg">
-</audio>
-
-<p>Ana Zawali</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/ana_zawali.mp3" type="audio/mpeg">
-</audio>
-
-<p>Blessures du cœur</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/blessures_du_coeur.mp3" type="audio/mpeg">
-</audio>
-
-<p>Fat Sabri</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Fat%20Sabri.mp3" type="audio/mpeg">
-</audio>
-
-<p>Lharga Fdem 3ayech Flem</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/lharga_fdem_3ayech_flem.mp3" type="audio/mpeg">
-</audio>
-
-<p>Sk Mazigh</p>
-<audio controls>
-<source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Sk%20Mazigh.mp3" type="audio/mpeg">
-</audio>
-
+<div class="search">
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="🔎 Rechercher une chanson ou un artiste..."
+  >
 </div>
 
-<p>Bienvenue sur RAP DZ 🎤🇩🇿</p>
+<section id="artistes">
+  <h2>Nos artistes 🎤</h2>
+
+  <div class="artist-card">
+    <img src="images/file_00000000871891f489c0e4cddccac681.png"
+         alt="SK MAZIGH">
+    <div>
+      <h3>SK MAZIGH</h3>
+      <p>Artiste rap algérien</p>
+    </div>
+  </div>
+</section>
+
+<section id="musiques">
+  <h2>Les musiques 🎧</h2>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Mélodies de la nuit</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/melodies-de-la-nuit.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Toujours l'amour</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Toujours%20l%27amour.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Nik La Famille</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Nik%20La%20Famille.m4a" type="audio/mp4">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Ma T7essch Rouhek</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Ma%20T7essch%20Rouhek.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>L'amour existe</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/L%27amour%20existe.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Ana Zawali</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/ana_zawali.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Blessures du cœur</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/blessures_du_coeur.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Fat Sabri</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Fat%20Sabri.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Lharga Fdem 3ayech Flem</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/lharga_fdem_3ayech_flem.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <div class="song">
+    <div class="song-info">
+      <div class="song-cover">🎵</div>
+      <div>
+        <h3>Sk Mazigh</h3>
+        <p>SK MAZIGH</p>
+      </div>
+    </div>
+    <audio controls>
+      <source src="https://jztcpmolxasodplbzchg.supabase.co/storage/v1/object/public/RAP%20DZ/RAP%20DZ/Musique/Sk%20Mazigh.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <p id="noResults" style="display:none;color:#ff5364;">
+    Aucune chanson trouvée.
+  </p>
+</section>
+
+<footer>
+  RAP DZ 🇩🇿<br>
+  Le rap algérien à l'honneur 🎤
+</footer>
+
+<script>
+const searchInput = document.getElementById("searchInput");
+const songs = document.querySelectorAll(".song");
+const noResults = document.getElementById("noResults");
+
+searchInput.addEventListener("input", function() {
+  const search = this.value.toLowerCase();
+  let found = 0;
+
+  songs.forEach(song => {
+    const match = song.textContent.toLowerCase().includes(search);
+    song.style.display = match ? "block" : "none";
+    if (match) found++;
+  });
+
+  noResults.style.display = found === 0 ? "block" : "none";
+});
+
+// Une seule chanson joue à la fois.
+document.querySelectorAll("audio").forEach(player => {
+  player.addEventListener("play", () => {
+    document.querySelectorAll("audio").forEach(other => {
+      if (other !== player) other.pause();
+    });
+  });
+});
+</script>
 
 </body>
 </html>
