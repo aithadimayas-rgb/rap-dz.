@@ -1,26 +1,429 @@
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'songs'
-    AND policyname = 'Lecture publique des chansons'
-  ) THEN
-    CREATE POLICY "Lecture publique des chansons"
-    ON public.songs
-    FOR SELECT
-    TO anon, authenticated
-    USING (true);
-  END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE tablename = 'artists'
-    AND policyname = 'Lecture publique des artistes'
-  ) THEN
-    CREATE POLICY "Lecture publique des artistes"
-    ON public.artists
-    FOR SELECT
-    TO anon, authenticated
-    USING (true);
-  END IF;
-END $$;
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAP DZ 🇩🇿</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0f;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#15151d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #333}
+.logo{font-size:25px;font-weight:bold;color:#ff3448}
+.logo span{color:white}
+button{border:0;border-radius:9px;padding:11px 15px;background:#ed3047;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea{background:#20202a;color:white;border:1px solid #444;border-radius:9px;padding:12px;width:100%;margin:6px 0}
+.hero{margin:22px;padding:30px;border-radius:18px;background:linear-gradient(120deg,#571321,#17121c,#101015);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hero img{width:125px;height:125px;object-fit:cover;border-radius:15px}
+.hero h1{font-size:32px;margin:5px 0}
+.tag{color:#ff5364;font-weight:bold}
+section{padding:15px 22px}
+.search{margin:20px 22px}
+.artist-card,.song,.panel{background:#191920;padding:16px;border-radius:14px;margin:12px 0}
+.artist-card{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.artist-card img{width:65px;height:65px;object-fit:cover;border-radius:12px}
+.song h3{margin:0}
+.song-info{display:flex;align-items:center;gap:12px}
+.song-cover{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#e63946,#43101c);display:grid;place-items:center;font-size:22px}
+.song p,.muted{color:#aaa;font-size:13px}
+audio{width:100%;margin-top:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.actions button{background:#292934}
+.actions .liked{background:#b51e36}
+.comment{border-top:1px solid #333;padding:9px 0;font-size:14px}
+.comment small{color:#999}
+.hidden{display:none}
+.status{color:#ff6677;font-size:14px}
+footer{text-align:center;padding:25px;color:#999;background:#15151d;margin-top:25px}
+@media(max-width:500px){.hero{margin:12px;padding:20px}section{padding:12px 15px}.search{margin:15px}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">RAP <span>DZ 🇩🇿</span></div>
+  <div id="accountArea">
+    <button onclick="showAuth()">Connexion</button>
+  </div>
+</header>
+
+<div class="hero" id="accueil">
+  <img src="images/file_00000000871891f489c0e4cddccac681.png" alt="SK MAZIGH">
+  <div>
+    <p class="tag">PLATEFORME DU RAP ALGÉRIEN</p>
+    <h1>RAP DZ 🇩🇿</h1>
+    <p>Découvre et écoute le meilleur du rap algérien.</p>
+  </div>
+</div>
+
+<div id="authPanel" class="panel hidden" style="margin:20px">
+  <h2>Ton compte RAP DZ 🔐</h2>
+  <input id="email" type="email" placeholder="Adresse e-mail">
+  <input id="password" type="password" placeholder="Mot de passe">
+  <div class="actions">
+    <button onclick="signUp()">Créer un compte</button>
+    <button onclick="signIn()">Se connecter</button>
+    <button onclick="hideAuth()">Fermer</button>
+  </div>
+  <p id="authMessage" class="status"></p>
+</div>
+
+<div class="search">
+  <input id="searchInput" type="search" placeholder="🔎 Rechercher une chanson...">
+</div>
+
+<section id="artistes">
+  <h2>Nos artistes 🎤</h2>
+  <div class="artist-card">
+    <img src="images/file_00000000871891f489c0e4cddccac681.png" alt="SK MAZIGH">
+    <div>
+      <h3>SK MAZIGH</h3>
+      <p class="muted">Artiste rap algérien</p>
+      <p id="followerCount" class="muted">Abonnés : ...</p>
+      <button id="followButton" onclick="toggleFollow()">+ Suivre</button>
+    </div>
+  </div>
+</section>
+
+<section id="musiques">
+  <h2>Les musiques 🎧</h2>
+  <p id="loadingMessage" class="muted">Chargement des chansons...</p>
+  <div id="songList"></div>
+</section>
+
+<footer>
+  RAP DZ 🇩🇿<br>Le rap algérien à l'honneur 🎤
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://jztcpmolxasodplbzchg.supabase.co";
+const SUPABASE_KEY = "COLLE_ICI_TA_CLE_PUBLISHABLE";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let artistId = null;
+let songsData = [];
+
+function showAuth(){
+  document.getElementById("authPanel").classList.remove("hidden");
+}
+function hideAuth(){
+  document.getElementById("authPanel").classList.add("hidden");
+}
+
+function message(text){
+  document.getElementById("authMessage").textContent = text;
+}
+
+async function signUp(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password) return message("Remplis les deux champs.");
+  const {error} = await db.auth.signUp({email,password});
+  message(error ? error.message : "Compte créé ! Vérifie ton e-mail si une confirmation est demandée.");
+}
+
+async function signIn(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password) return message("Remplis les deux champs.");
+  const {error} = await db.auth.signInWithPassword({email,password});
+  message(error ? error.message : "Connexion réussie !");
+  if(!error) hideAuth();
+}
+
+async function signOut(){
+  await db.auth.signOut();
+}
+
+function updateAccount(){
+  const area = document.getElementById("accountArea");
+  if(currentUser){
+    area.innerHTML = `
+      <span style="font-size:12px;color:#ccc">${currentUser.email}</span>
+      <button onclick="signOut()">Déconnexion</button>`;
+  }else{
+    area.innerHTML = `<button onclick="showAuth()">Connexion</button>`;
+  }
+  renderSongs();
+  updateFollowButton();
+}
+
+async function loadArtist(){
+  const {data,error} = await db
+    .from("artists")
+    .select("id,name")
+    .ilike("name","SK MAZIGH")
+    .limit(1);
+
+  if(error){console.error(error);return;}
+  if(data && data.length){
+    artistId = data[0].id;
+    await loadFollowers();
+    await updateFollowButton();
+  }
+}
+
+async function loadSongs(){
+  const {data,error} = await db
+    .from("songs")
+    .select("id,title,audio_url")
+    .order("created_at",{ascending:true});
+
+  document.getElementById("loadingMessage").textContent = "";
+
+  if(error){
+    document.getElementById("loadingMessage").textContent =
+      "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  songsData = data || [];
+  renderSongs();
+}
+
+function renderSongs(){
+  const list = document.getElementById("songList");
+  const search = document.getElementById("searchInput").value.toLowerCase();
+
+  const filtered = songsData.filter(song =>
+    (song.title || "").toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p class='muted'>Aucune chanson trouvée.</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(song => `
+    <div class="song" id="song-${song.id}">
+      <div class="song-info">
+        <div class="song-cover">🎵</div>
+        <div>
+          <h3>${escapeHTML(song.title)}</h3>
+          <p>SK MAZIGH</p>
+        </div>
+      </div>
+
+      ${song.audio_url ? `
+      <audio controls preload="none">
+        <source src="${escapeHTML(song.audio_url)}">
+      </audio>` : `<p class="muted">Audio indisponible</p>`}
+
+      <div class="actions">
+        <button id="like-${song.id}" onclick="toggleLike('${song.id}')">❤️ J'aime</button>
+        <span id="count-${song.id}" class="muted">Likes : ...</span>
+      </div>
+
+      <div style="margin-top:14px">
+        <h4>💬 Commentaires</h4>
+        <div id="comments-${song.id}"></div>
+        <textarea id="text-${song.id}" rows="2" placeholder="Écris ton commentaire..."></textarea>
+        <button onclick="addComment('${song.id}')">Publier</button>
+      </div>
+    </div>
+  `).join("");
+
+  filtered.forEach(song => {
+    loadLikes(song.id);
+    loadComments(song.id);
+  });
+
+  document.querySelectorAll("audio").forEach(player => {
+    player.addEventListener("play", () => {
+      document.querySelectorAll("audio").forEach(other => {
+        if(other !== player) other.pause();
+      });
+    });
+  });
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+async function loadLikes(songId){
+  if(!currentUser){
+    document.getElementById("count-"+songId).textContent =
+      "Connecte-toi pour voir les likes";
+    return;
+  }
+
+  const {data,error} = await db.from("song_likes")
+    .select("user_id")
+    .eq("song_id",songId);
+
+  if(error) return console.error(error);
+
+  document.getElementById("count-"+songId).textContent =
+    "Likes : " + data.length;
+
+  const liked = data.some(item => item.user_id === currentUser.id);
+  const button = document.getElementById("like-"+songId);
+  if(button){
+    button.classList.toggle("liked",liked);
+    button.textContent = liked ? "❤️ Aimé" : "🤍 J'aime";
+  }
+}
+
+async function toggleLike(songId){
+  if(!currentUser){showAuth();return;}
+
+  const {data,error} = await db.from("song_likes")
+    .select("id")
+    .eq("song_id",songId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){alert(error.message);return;}
+
+  if(data){
+    const result = await db.from("song_likes").delete().eq("id",data.id);
+    if(result.error) alert(result.error.message);
+  }else{
+    const result = await db.from("song_likes").insert({
+      song_id:songId,
+      user_id:currentUser.id
+    });
+    if(result.error) alert(result.error.message);
+  }
+  await loadLikes(songId);
+}
+
+async function loadComments(songId){
+  const area = document.getElementById("comments-"+songId);
+  if(!currentUser){
+    area.innerHTML = "<p class='muted'>Connecte-toi pour voir les commentaires.</p>";
+    return;
+  }
+
+  const {data,error} = await db.from("song_comments")
+    .select("id,content,user_id,created_at")
+    .eq("song_id",songId)
+    .order("created_at",{ascending:true});
+
+  if(error){
+    area.textContent = "Impossible de charger les commentaires.";
+    return;
+  }
+
+  area.innerHTML = (data || []).map(comment => `
+    <div class="comment">
+      <div>${escapeHTML(comment.content)}</div>
+      <small>${new Date(comment.created_at).toLocaleString("fr-FR")}</small>
+      ${comment.user_id === currentUser.id ?
+        `<button onclick="deleteComment('${comment.id}','${songId}')">Supprimer</button>` : ""}
+    </div>
+  `).join("") || "<p class='muted'>Pas encore de commentaire.</p>";
+}
+
+async function addComment(songId){
+  if(!currentUser){showAuth();return;}
+  const field = document.getElementById("text-"+songId);
+  const content = field.value.trim();
+  if(!content){alert("Écris un commentaire.");return;}
+
+  const {error} = await db.from("song_comments").insert({
+    song_id:songId,
+    user_id:currentUser.id,
+    content:content
+  });
+
+  if(error){alert(error.message);return;}
+  field.value = "";
+  await loadComments(songId);
+}
+
+async function deleteComment(commentId,songId){
+  if(!currentUser)return;
+  const {error} = await db.from("song_comments")
+    .delete().eq("id",commentId);
+  if(error){alert(error.message);return;}
+  await loadComments(songId);
+}
+
+async function loadFollowers(){
+  if(!artistId)return;
+  const {count,error} = await db.from("artist_followers")
+    .select("id",{count:"exact",head:true})
+    .eq("artist_id",artistId);
+  if(!error){
+    document.getElementById("followerCount").textContent =
+      "Abonnés : " + count;
+  }
+}
+
+async function updateFollowButton(){
+  const button = document.getElementById("followButton");
+  if(!artistId)return;
+  if(!currentUser){
+    button.textContent = "+ Suivre";
+    return;
+  }
+
+  const {data,error} = await db.from("artist_followers")
+    .select("id")
+    .eq("artist_id",artistId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){console.error(error);return;}
+  button.textContent = data ? "✓ Abonné" : "+ Suivre";
+}
+
+async function toggleFollow(){
+  if(!currentUser){showAuth();return;}
+  if(!artistId){alert("Artiste introuvable.");return;}
+
+  const {data,error} = await db.from("artist_followers")
+    .select("id")
+    .eq("artist_id",artistId)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){alert(error.message);return;}
+
+  if(data){
+    const result = await db.from("artist_followers")
+      .delete().eq("id",data.id);
+    if(result.error){alert(result.error.message);return;}
+  }else{
+    const result = await db.from("artist_followers").insert({
+      artist_id:artistId,
+      user_id:currentUser.id
+    });
+    if(result.error){alert(result.error.message);return;}
+  }
+
+  await loadFollowers();
+  await updateFollowButton();
+}
+
+document.getElementById("searchInput").addEventListener("input",renderSongs);
+
+async function start(){
+  const {data} = await db.auth.getSession();
+  currentUser = data.session ? data.session.user : null;
+  updateAccount();
+  await loadArtist();
+  await loadSongs();
+
+  db.auth.onAuthStateChange((_event,session) => {
+    currentUser = session ? session.user : null;
+    updateAccount();
+    loadFollowers();
+  });
+}
+
+start();
+</script>
+</body>
+</html>
