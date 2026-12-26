@@ -63,12 +63,29 @@ footer{text-align:center;padding:25px;color:#999;background:#15151d;margin-top:2
   <h2>Ton compte RAP DZ 🔐</h2>
   <input id="email" type="email" placeholder="Adresse e-mail">
   <input id="password" type="password" placeholder="Mot de passe">
+
   <div class="actions">
     <button onclick="signUp()">Créer un compte</button>
     <button onclick="signIn()">Se connecter</button>
+    <button onclick="forgotPassword()">Mot de passe oublié ?</button>
     <button onclick="hideAuth()">Fermer</button>
   </div>
+
   <p id="authMessage" class="status"></p>
+</div>
+
+<div id="resetPanel" class="panel hidden" style="margin:20px">
+  <h2>Nouveau mot de passe 🔐</h2>
+  <p class="muted">Choisis ton nouveau mot de passe.</p>
+
+  <input id="newPassword" type="password" placeholder="Nouveau mot de passe">
+  <input id="confirmPassword" type="password" placeholder="Confirmer le mot de passe">
+
+  <div class="actions">
+    <button onclick="saveNewPassword()">Enregistrer le nouveau mot de passe</button>
+  </div>
+
+  <p id="resetMessage" class="status"></p>
 </div>
 
 <div class="search">
@@ -113,6 +130,7 @@ let songsData = [];
 function showAuth(){
   document.getElementById("authPanel").classList.remove("hidden");
 }
+
 function hideAuth(){
   document.getElementById("authPanel").classList.add("hidden");
 }
@@ -124,33 +142,107 @@ function message(text){
 async function signUp(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  if(!email || !password) return message("Remplis les deux champs.");
+
+  if(!email || !password){
+    return message("Remplis les deux champs.");
+  }
+
+  if(password.length < 6){
+    return message("Le mot de passe doit contenir au moins 6 caractères.");
+  }
+
   const {error} = await db.auth.signUp({email,password});
-  message(error ? error.message : "Compte créé ! Vérifie ton e-mail si une confirmation est demandée.");
+
+  message(error ? error.message :
+    "Compte créé ! Vérifie ton e-mail si une confirmation est demandée.");
 }
 
 async function signIn(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  if(!email || !password) return message("Remplis les deux champs.");
+
+  if(!email || !password){
+    return message("Remplis les deux champs.");
+  }
+
   const {error} = await db.auth.signInWithPassword({email,password});
+
   message(error ? error.message : "Connexion réussie !");
+
   if(!error) hideAuth();
+}
+
+async function forgotPassword(){
+  const email = document.getElementById("email").value.trim();
+
+  if(!email){
+    return message("Entre ton adresse e-mail d'abord.");
+  }
+
+  const redirectUrl = window.location.origin + window.location.pathname;
+
+  const {error} = await db.auth.resetPasswordForEmail(email,{
+    redirectTo: redirectUrl
+  });
+
+  message(error ? error.message :
+    "E-mail envoyé ! Ouvre le lien reçu pour choisir ton nouveau mot de passe.");
+}
+
+async function saveNewPassword(){
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+  const status = document.getElementById("resetMessage");
+
+  if(password.length < 6){
+    status.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+    return;
+  }
+
+  if(password !== confirm){
+    status.textContent = "Les deux mots de passe ne correspondent pas.";
+    return;
+  }
+
+  const {error} = await db.auth.updateUser({password});
+
+  if(error){
+    status.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  status.textContent = "Mot de passe modifié avec succès ! ❤️";
+
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmPassword").value = "";
+
+  setTimeout(() => {
+    document.getElementById("resetPanel").classList.add("hidden");
+    showAuth();
+  },2000);
 }
 
 async function signOut(){
   await db.auth.signOut();
 }
 
+function showPasswordRecovery(){
+  const panel = document.getElementById("resetPanel");
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({behavior:"smooth"});
+}
+
 function updateAccount(){
   const area = document.getElementById("accountArea");
+
   if(currentUser){
     area.innerHTML = `
-      <span style="font-size:12px;color:#ccc">${currentUser.email}</span>
+      <span style="font-size:12px;color:#ccc">${escapeHTML(currentUser.email)}</span>
       <button onclick="signOut()">Déconnexion</button>`;
   }else{
     area.innerHTML = `<button onclick="showAuth()">Connexion</button>`;
   }
+
   renderSongs();
   updateFollowButton();
 }
@@ -162,7 +254,11 @@ async function loadArtist(){
     .ilike("name","SK MAZIGH")
     .limit(1);
 
-  if(error){console.error(error);return;}
+  if(error){
+    console.error(error);
+    return;
+  }
+
   if(data && data.length){
     artistId = data[0].id;
     await loadFollowers();
@@ -246,7 +342,11 @@ function renderSongs(){
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[char]);
 }
 
@@ -268,6 +368,7 @@ async function loadLikes(songId){
 
   const liked = data.some(item => item.user_id === currentUser.id);
   const button = document.getElementById("like-"+songId);
+
   if(button){
     button.classList.toggle("liked",liked);
     button.textContent = liked ? "❤️ Aimé" : "🤍 J'aime";
@@ -275,7 +376,10 @@ async function loadLikes(songId){
 }
 
 async function toggleLike(songId){
-  if(!currentUser){showAuth();return;}
+  if(!currentUser){
+    showAuth();
+    return;
+  }
 
   const {data,error} = await db.from("song_likes")
     .select("id")
@@ -283,23 +387,31 @@ async function toggleLike(songId){
     .eq("user_id",currentUser.id)
     .maybeSingle();
 
-  if(error){alert(error.message);return;}
+  if(error){
+    alert(error.message);
+    return;
+  }
 
   if(data){
-    const result = await db.from("song_likes").delete().eq("id",data.id);
+    const result = await db.from("song_likes")
+      .delete().eq("id",data.id);
+
     if(result.error) alert(result.error.message);
   }else{
     const result = await db.from("song_likes").insert({
       song_id:songId,
       user_id:currentUser.id
     });
+
     if(result.error) alert(result.error.message);
   }
+
   await loadLikes(songId);
 }
 
 async function loadComments(songId){
   const area = document.getElementById("comments-"+songId);
+
   if(!currentUser){
     area.innerHTML = "<p class='muted'>Connecte-toi pour voir les commentaires.</p>";
     return;
@@ -326,10 +438,18 @@ async function loadComments(songId){
 }
 
 async function addComment(songId){
-  if(!currentUser){showAuth();return;}
+  if(!currentUser){
+    showAuth();
+    return;
+  }
+
   const field = document.getElementById("text-"+songId);
   const content = field.value.trim();
-  if(!content){alert("Écris un commentaire.");return;}
+
+  if(!content){
+    alert("Écris un commentaire.");
+    return;
+  }
 
   const {error} = await db.from("song_comments").insert({
     song_id:songId,
@@ -337,24 +457,36 @@ async function addComment(songId){
     content:content
   });
 
-  if(error){alert(error.message);return;}
+  if(error){
+    alert(error.message);
+    return;
+  }
+
   field.value = "";
   await loadComments(songId);
 }
 
 async function deleteComment(commentId,songId){
   if(!currentUser)return;
+
   const {error} = await db.from("song_comments")
     .delete().eq("id",commentId);
-  if(error){alert(error.message);return;}
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
   await loadComments(songId);
 }
 
 async function loadFollowers(){
   if(!artistId)return;
+
   const {count,error} = await db.from("artist_followers")
     .select("id",{count:"exact",head:true})
     .eq("artist_id",artistId);
+
   if(!error){
     document.getElementById("followerCount").textContent =
       "Abonnés : " + count;
@@ -363,7 +495,9 @@ async function loadFollowers(){
 
 async function updateFollowButton(){
   const button = document.getElementById("followButton");
+
   if(!artistId)return;
+
   if(!currentUser){
     button.textContent = "+ Suivre";
     return;
@@ -375,13 +509,24 @@ async function updateFollowButton(){
     .eq("user_id",currentUser.id)
     .maybeSingle();
 
-  if(error){console.error(error);return;}
+  if(error){
+    console.error(error);
+    return;
+  }
+
   button.textContent = data ? "✓ Abonné" : "+ Suivre";
 }
 
 async function toggleFollow(){
-  if(!currentUser){showAuth();return;}
-  if(!artistId){alert("Artiste introuvable.");return;}
+  if(!currentUser){
+    showAuth();
+    return;
+  }
+
+  if(!artistId){
+    alert("Artiste introuvable.");
+    return;
+  }
 
   const {data,error} = await db.from("artist_followers")
     .select("id")
@@ -389,37 +534,61 @@ async function toggleFollow(){
     .eq("user_id",currentUser.id)
     .maybeSingle();
 
-  if(error){alert(error.message);return;}
+  if(error){
+    alert(error.message);
+    return;
+  }
 
   if(data){
     const result = await db.from("artist_followers")
       .delete().eq("id",data.id);
-    if(result.error){alert(result.error.message);return;}
+
+    if(result.error){
+      alert(result.error.message);
+      return;
+    }
   }else{
     const result = await db.from("artist_followers").insert({
       artist_id:artistId,
       user_id:currentUser.id
     });
-    if(result.error){alert(result.error.message);return;}
+
+    if(result.error){
+      alert(result.error.message);
+      return;
+    }
   }
 
   await loadFollowers();
   await updateFollowButton();
 }
 
-document.getElementById("searchInput").addEventListener("input",renderSongs);
+document.getElementById("searchInput")
+  .addEventListener("input",renderSongs);
 
 async function start(){
-  const {data} = await db.auth.getSession();
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    console.error(error);
+  }
+
   currentUser = data.session ? data.session.user : null;
+
   updateAccount();
+
   await loadArtist();
   await loadSongs();
 
-  db.auth.onAuthStateChange((_event,session) => {
+  db.auth.onAuthStateChange((event,session) => {
     currentUser = session ? session.user : null;
+
     updateAccount();
     loadFollowers();
+
+    if(event === "PASSWORD_RECOVERY"){
+      showPasswordRecovery();
+    }
   });
 }
 
@@ -427,3 +596,4 @@ start();
 </script>
 </body>
 </html>
+
